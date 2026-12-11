@@ -1,5 +1,6 @@
 'use client';
 import RippleButton from './RippleButton';
+import AnimateIn from './AnimateIn';
 
 
 export default function Collections() {
@@ -28,62 +29,70 @@ export default function Collections() {
           }}
         >
 
-          <p
-            style={{
-              fontSize: 15,
-              letterSpacing: '0.2em',
-              color: '#40361F',
-              textTransform: 'uppercase',
-              marginBottom: 16,
-              fontFamily: 'var(--font-body)',
-              fontWeight: 500,
-            }}
-          >
-            Colecciones
-          </p>
+          <AnimateIn type="up" delay={0}>
+            <p
+              style={{
+                fontSize: 15,
+                letterSpacing: '0.2em',
+                color: '#40361F',
+                textTransform: 'uppercase',
+                marginBottom: 16,
+                fontFamily: 'var(--font-body)',
+                fontWeight: 500,
+              }}
+            >
+              Colecciones
+            </p>
+          </AnimateIn>
 
-          <h2
-            className="font-display"
-            style={{
-              fontSize: 'clamp(32px, 3.2vw, 44px)',
-              fontWeight: 300,
-              color: '#40361F',
-              lineHeight: 1.1,
-              marginBottom: 18,
-            }}
-          >
-            Estampados únicos,<br />diseño español
-          </h2>
+          <AnimateIn type="up" delay={100}>
+            <h2
+              className="font-display"
+              style={{
+                fontSize: 'clamp(32px, 3.2vw, 44px)',
+                fontWeight: 300,
+                color: '#40361F',
+                lineHeight: 1.1,
+                marginBottom: 18,
+              }}
+            >
+              Estampados únicos,<br />diseño español
+            </h2>
+          </AnimateIn>
 
-          <p
-            style={{
-              fontSize: 16,
-              color: '#40361F',
-              lineHeight: 1.6,
-              maxWidth: 340,
-              marginBottom: 28,
-              fontFamily: 'var(--font-body)',
-              fontWeight: 400,
-            }}
-          >
-            Diseñamos y fabricamos en España. Materiales naturales, acabados cuidados y tallas desde recién nacido hasta 5 años.
-          </p>
+          <AnimateIn type="up" delay={180}>
+            <p
+              style={{
+                fontSize: 16,
+                color: '#40361F',
+                lineHeight: 1.6,
+                maxWidth: 340,
+                marginBottom: 28,
+                fontFamily: 'var(--font-body)',
+                fontWeight: 400,
+              }}
+            >
+              Diseñamos y fabricamos en España. Materiales naturales, acabados cuidados y tallas desde recién nacido hasta 5 años.
+            </p>
+          </AnimateIn>
 
-          <RippleButton
-            bg="transparent"
-            color="#2A2320"
-            hoverColor="#F4EFE8"
-            style={{
-              padding: '11px 28px',
-              borderRadius: 99,
-              border: '1.5px solid #2A2320',
-              fontSize: 13,
-              letterSpacing: '0.06em',
-              alignSelf: 'flex-start',
-            }}
-          >
-            Explorar colecciones
-          </RippleButton>
+          <AnimateIn type="up" delay={260}>
+            <RippleButton
+              bg="transparent"
+              color="#2A2320"
+              hoverColor="#F4EFE8"
+              style={{
+                padding: '11px 28px',
+                borderRadius: 99,
+                border: '1.5px solid #2A2320',
+                fontSize: 13,
+                letterSpacing: '0.06em',
+                alignSelf: 'flex-start',
+              }}
+            >
+              Explorar colecciones
+            </RippleButton>
+          </AnimateIn>
 
           {/* Decorations */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,20 +105,20 @@ export default function Collections() {
 
         {/* Right: two real photos side by side */}
         <div style={{ flex: 1, display: 'flex', gap: 40 }}>
-          <div style={{ flex: 1, overflow: 'hidden' }}>
+          <AnimateIn type="scale" delay={120} style={{ flex: 1, overflow: 'hidden' }}>
             <img
               src="/images/coleccion-nino.png"
               alt="Niño con camisa blanca y bermuda m&h"
               style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
             />
-          </div>
-          <div style={{ flex: 1, overflow: 'hidden' }}>
+          </AnimateIn>
+          <AnimateIn type="scale" delay={220} style={{ flex: 1, overflow: 'hidden' }}>
             <img
               src="/images/coleccion-nina.png"
               alt="Niña con vestido estampado m&h"
               style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
             />
-          </div>
+          </AnimateIn>
         </div>
       </div>
     </section>

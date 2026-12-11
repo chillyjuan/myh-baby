@@ -1,4 +1,5 @@
 'use client';
+import AnimateIn from './AnimateIn';
 
 const tiendaLinks = [
   'Colecciones', 'Bebé', 'Niña', 'Niño', 'Punto', 'Baño',
@@ -66,7 +67,7 @@ export default function Footer() {
         }}
       >
         {/* Brand column */}
-        <div style={{ flex: '0 0 240px' }}>
+        <AnimateIn type="up" delay={0} style={{ flex: '0 0 240px' }}>
           {/* Logo */}
           <div style={{ marginBottom: 16 }}>
             <img
@@ -86,15 +87,15 @@ export default function Footer() {
           >
             m&h es una marca de moda infantil española. Nuestras colecciones abarcan principalmente bebé y niño hasta los 5 años, en un estilo clásico, sencillo y con precios asequibles.
           </p>
-        </div>
+        </AnimateIn>
 
         {/* Nav columns */}
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 40 }}>
+        <AnimateIn type="up" delay={120} style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 40 }}>
           <FooterCol title="Tienda Online" links={tiendaLinks} />
           <FooterCol title="Guía de Compra" links={guiaLinks} />
           <FooterCol title="M&H" links={myhLinks} />
           <FooterCol title="Síguenos" links={siguenos} />
-        </div>
+        </AnimateIn>
       </div>
 
     </footer>

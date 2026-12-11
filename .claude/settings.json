@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty'); case \"$f\" in /home/juan/Escritorio/Baby/mhbaby-theme/*) /home/juan/Escritorio/Baby/deploy-theme.sh >/dev/null 2>&1 || echo '{\"systemMessage\":\"⚠️ Fallo al subir mhbaby-theme a baby.chillypills.es\"}' ;; esac",
+            "timeout": 60,
+            "statusMessage": "Subiendo tema a baby.chillypills.es..."
+          }
+        ]
+      }
+    ]
+  }
+}

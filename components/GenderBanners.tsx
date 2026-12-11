@@ -1,3 +1,5 @@
+import AnimateIn from './AnimateIn';
+
 function GenderCard({
   title,
   subtitle,
@@ -47,21 +49,23 @@ function GenderCard({
 
       {/* Text */}
       <div style={{ position: 'relative', zIndex: 3 }}>
-        <h2
-          className="font-display"
-          style={{
-            fontSize: 48,
-            fontWeight: 300,
-            fontStyle: 'normal',
-            color: '#40361F',
-            lineHeight: 1,
-          }}
-        >
-          {title}
-        </h2>
-        <p style={{ fontSize: 19, color: '#40361F', marginTop: 4, fontFamily: 'var(--font-body)', fontWeight: 400 }}>
-          {subtitle}
-        </p>
+        <AnimateIn type="up" delay={100}>
+          <h2
+            className="font-display"
+            style={{
+              fontSize: 48,
+              fontWeight: 300,
+              fontStyle: 'normal',
+              color: '#40361F',
+              lineHeight: 1,
+            }}
+          >
+            {title}
+          </h2>
+          <p style={{ fontSize: 19, color: '#40361F', marginTop: 4, fontFamily: 'var(--font-body)', fontWeight: 400 }}>
+            {subtitle}
+          </p>
+        </AnimateIn>
       </div>
     </div>
   );

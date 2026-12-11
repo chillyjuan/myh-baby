@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import AnimateIn from './AnimateIn';
 
 type Badge = 'REBAJAS' | 'NUEVO' | 'OFERTA';
 
@@ -80,7 +81,11 @@ function ProductCard({ product }: { product: Product }) {
   return (
     <a
       href="#"
-      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+      style={{
+        textDecoration: 'none', color: 'inherit', display: 'block',
+        transform: hovered ? 'translateY(-4px)' : 'none',
+        transition: 'transform 0.2s ease',
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -159,7 +164,7 @@ export default function FeaturedProducts() {
       <div style={{ maxWidth: 1900, margin: '0 auto', padding: '0 40px' }}>
 
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 36 }}>
+        <AnimateIn type="up" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 36 }}>
           <div style={{ display: 'flex', gap: 28, alignItems: 'flex-end' }}>
             {(['productos', 'looks'] as const).map(tab => (
               <button
@@ -182,13 +187,15 @@ export default function FeaturedProducts() {
           <a href="#" style={{ fontSize: 13, color: '#2A2320', textDecoration: 'underline', textUnderlineOffset: 3 }}>
             Ver todos
           </a>
-        </div>
+        </AnimateIn>
 
         {/* Grid */}
         {activeTab === 'productos' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 20 }}>
-            {products.map(product => (
-              <ProductCard key={product.id} product={product} />
+            {products.map((product, i) => (
+              <AnimateIn key={product.id} type="up" delay={i * 80}>
+                <ProductCard product={product} />
+              </AnimateIn>
             ))}
           </div>
         )}

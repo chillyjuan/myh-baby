@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tema WordPress: copias de seguridad y temporales
+mhbaby-theme.zip
+mhbaby-theme/assets.old/
+mhbaby-theme/woocommerce.old/
+*.bak-*
+*.tmp.*
+
+# ajustes locales de Claude Code
+.claude/settings.local.json
