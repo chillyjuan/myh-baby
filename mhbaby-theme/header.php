@@ -45,6 +45,7 @@ function mhbaby_nav_term_children(WP_Term $term): array {
     ]);
     $out = [];
     foreach (is_array($children) ? $children : [] as $c) {
+        if (!mhbaby_cat_in_menu($c)) continue; // "Aparecer en el menú" desactivado
         $link = get_term_link($c);
         if (is_wp_error($link)) continue;
         $out[] = mhbaby_nav_node(mhbaby_cat_name($c->name), $link, $c);
@@ -66,6 +67,10 @@ function mhbaby_nav_from_menu(): ?array {
         if ($item->type === 'taxonomy' && $item->object === 'product_cat') {
             $t = get_term((int) $item->object_id, 'product_cat');
             if ($t instanceof WP_Term) $term = $t;
+            // "Aparecer en el menú" desactivado: fuera (si es de la barra
+            // superior, su desplegable también, porque sus hijos ya no
+            // encuentran a su padre en $by_id).
+            if ($term && !mhbaby_cat_in_menu($term)) continue;
         }
         $node = mhbaby_nav_node($item->title, $item->url, $term, array_filter((array) $item->classes));
         if ((int) $item->menu_item_parent === 0) {
@@ -104,6 +109,7 @@ function mhbaby_nav_from_categories(): array {
     $labels = ['rebajas-invierno' => 'Rebajas', 'rebajas' => 'Rebajas'];
     $nodes = [];
     foreach ($cats as $cat) {
+        if (!mhbaby_cat_in_menu($cat)) continue;
         $link = get_term_link($cat);
         if (is_wp_error($link)) continue;
         $nodes[] = mhbaby_nav_node($labels[$cat->slug] ?? mhbaby_cat_name($cat->name), $link, $cat);

@@ -1547,8 +1547,15 @@
       modal.setAttribute('hidden', '');
       document.body.style.overflow = '';
     }
+    // El enlace abre el PDF en otra pestaña (móvil, o sin JS). En ordenador
+    // se abre dentro del popup; el iframe se carga solo al abrirlo.
+    var frame = modal.querySelector('.size-guide-modal__pdf');
+    var wide = window.matchMedia('(min-width: 768px) and (hover: hover)');
     document.querySelectorAll('.size-guide-trigger').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        if (!wide.matches) return;
+        e.preventDefault();
+        if (frame && !frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src);
         modal.removeAttribute('hidden');
         document.body.style.overflow = 'hidden';
       });

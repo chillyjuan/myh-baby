@@ -182,6 +182,7 @@ require_once __DIR__ . '/inc/color-variations.php';
 require_once __DIR__ . '/inc/sections.php';
 require_once __DIR__ . '/inc/stock-panel.php';
 require_once __DIR__ . '/inc/variation-price.php';
+require_once __DIR__ . '/inc/category-menu.php';
 
 // ── 4. Custom product archive query (size + on-sale URL params) ───────────────
 
@@ -1089,9 +1090,11 @@ add_action('created_product_cat', function (int $term_id): void {
 });
 
 add_action('edited_product_cat', function (int $term_id): void {
-    if (isset($_POST['mhbaby_bg'])) {
-        update_term_meta($term_id, 'mhbaby_bg', sanitize_text_field($_POST['mhbaby_bg']));
-    }
+    // Solo desde el formulario completo de "Editar categoría" (trae mhbaby_bg).
+    // La "Edición rápida" del listado no trae estos campos y desmarcaba
+    // "Categoría principal (home)".
+    if (!isset($_POST['mhbaby_bg'])) return;
+    update_term_meta($term_id, 'mhbaby_bg', sanitize_text_field($_POST['mhbaby_bg']));
     update_term_meta($term_id, 'mhbaby_main_cat', isset($_POST['mhbaby_main_cat']) ? 'yes' : 'no');
 });
 
@@ -1892,19 +1895,33 @@ add_action('woocommerce_variation_set_stock_status', function (int $variation_id
     if ($parent_id) mhbaby_maybe_send_stock_notifications($parent_id, $status);
 }, 10, 2);
 
-// ── 11. GUÍA DE TALLAS — tabla por producto / categoría / general ─────────────
+// ── 11. GUÍA DE TALLAS — PDF por producto / categoría / general ───────────────
 //
-// La ficha de producto busca la guía en este orden y usa la primera que
-// tenga contenido:
-//   1. la del propio producto (caja "Guía de tallas" al editar el producto),
-//   2. la de sus categorías, empezando por la más concreta y subiendo a sus
+// La guía es un PDF de la biblioteca de medios. La ficha de producto busca
+// el PDF en este orden y usa el primero que haya:
+//   1. el del propio producto (caja "Guía de tallas" al editar el producto),
+//   2. el de sus categorías, empezando por la más concreta y subiendo a sus
 //      categorías padre (Productos → Categorías → editar categoría),
-//   3. la general (Contenidos M&H → Guía de tallas).
-// Si no hay ninguna, "GUÍA DE TALLAS" sigue siendo un enlace a la URL del pie.
+//   3. el general (Contenidos M&H → Guía de tallas).
+// Si no hay ninguno, "GUÍA DE TALLAS" sigue siendo un enlace a la URL del pie.
+// En ordenador el PDF se abre en un popup; en móvil, directamente.
+//
+// Se guarda el ID del adjunto: _mhbaby_size_guide_pdf (producto),
+// mhbaby_size_guide_pdf (categoría) y la opción mhbaby_size_guide_pdf_default.
+// (Los campos de texto antiguos _mhbaby_size_guide / mhbaby_size_guide ya no
+// se usan.)
 
+/** URL del PDF de un adjunto, o '' si no existe o no es un PDF. */
+function mhbaby_size_guide_pdf_url($attachment_id): string {
+    $id = (int) $attachment_id;
+    if ($id <= 0 || get_post_mime_type($id) !== 'application/pdf') return '';
+    return (string) wp_get_attachment_url($id);
+}
+
+/** URL del PDF de la guía de tallas para un producto ('' = no hay). */
 function mhbaby_get_size_guide(WC_Product $product): string {
-    $own = (string) get_post_meta($product->get_id(), '_mhbaby_size_guide', true);
-    if (trim(wp_strip_all_tags($own)) !== '') return $own;
+    $url = mhbaby_size_guide_pdf_url(get_post_meta($product->get_id(), '_mhbaby_size_guide_pdf', true));
+    if ($url !== '') return $url;
 
     $terms = get_the_terms($product->get_id(), 'product_cat');
     if (is_array($terms)) {
@@ -1912,55 +1929,122 @@ function mhbaby_get_size_guide(WC_Product $product): string {
         usort($terms, fn($a, $b) => count(get_ancestors($b->term_id, 'product_cat')) - count(get_ancestors($a->term_id, 'product_cat')));
         foreach ($terms as $term) {
             foreach (array_merge([$term->term_id], get_ancestors($term->term_id, 'product_cat')) as $tid) {
-                $html = (string) get_term_meta($tid, 'mhbaby_size_guide', true);
-                if (trim(wp_strip_all_tags($html)) !== '') return $html;
+                $url = mhbaby_size_guide_pdf_url(get_term_meta($tid, 'mhbaby_size_guide_pdf', true));
+                if ($url !== '') return $url;
             }
         }
     }
 
-    return (string) get_option('mhbaby_size_guide_default', '');
+    return mhbaby_size_guide_pdf_url(get_option('mhbaby_size_guide_pdf_default', 0));
 }
 
-/** Ajustes de wp_editor comunes a las tres pantallas de la guía de tallas. */
-function mhbaby_size_guide_editor(string $content, string $id, string $name): void {
-    wp_editor($content, $id, [
-        'textarea_name' => $name,
-        'textarea_rows' => 10,
-        'media_buttons' => true,
-        'teeny'         => false,
-    ]);
+/**
+ * Selector de PDF (biblioteca de medios, solo PDF). $name = campo del
+ * formulario donde se guarda el ID del adjunto (vacío = sin PDF).
+ */
+function mhbaby_size_guide_pdf_field(int $attachment_id, string $name): void {
+    $url  = mhbaby_size_guide_pdf_url($attachment_id);
+    $file = $url !== '' ? basename((string) get_attached_file($attachment_id)) : '';
+    ?>
+    <div class="mhbaby-pdf-field" data-mhbaby-pdf>
+        <input type="hidden" name="<?= esc_attr($name); ?>" value="<?= $url !== '' ? (int) $attachment_id : ''; ?>">
+        <p class="mhbaby-pdf-field__current"<?= $url === '' ? ' hidden' : ''; ?>>
+            <span class="dashicons dashicons-pdf" aria-hidden="true"></span>
+            <strong class="mhbaby-pdf-field__name"><?= esc_html($file); ?></strong>
+            · <a href="<?= esc_url($url); ?>" target="_blank" rel="noopener" class="mhbaby-pdf-field__view">Ver</a>
+            · <button type="button" class="button-link mhbaby-pdf-field__remove" style="color:#b32d2e">Quitar</button>
+        </p>
+        <p class="mhbaby-pdf-field__none"<?= $url !== '' ? ' hidden' : ''; ?>><em>Sin PDF.</em></p>
+        <button type="button" class="button mhbaby-pdf-field__pick"><?= $url !== '' ? 'Cambiar PDF' : 'Elegir PDF'; ?></button>
+    </div>
+    <?php
+}
+
+// Biblioteca de medios + JS del selector en las tres pantallas.
+add_action('admin_enqueue_scripts', function (string $hook): void {
+    $screen = get_current_screen();
+    $is_product = in_array($hook, ['post.php', 'post-new.php'], true) && $screen && $screen->post_type === 'product';
+    $is_cat     = $hook === 'term.php' && ($_GET['taxonomy'] ?? '') === 'product_cat';
+    $is_general = str_ends_with($hook, 'mhbaby-guia-tallas');
+    if (!$is_product && !$is_cat && !$is_general) return;
+
+    wp_enqueue_media();
+    wp_add_inline_script('media-editor', <<<'JS'
+jQuery(function ($) {
+  $(document).on('click', '.mhbaby-pdf-field__pick', function (e) {
+    e.preventDefault();
+    var box = $(this).closest('[data-mhbaby-pdf]');
+    var frame = wp.media({
+      title: 'Elegir PDF de la guía de tallas',
+      button: { text: 'Usar este PDF' },
+      library: { type: 'application/pdf' },
+      multiple: false
+    });
+    frame.on('select', function () {
+      var a = frame.state().get('selection').first().toJSON();
+      if (a.mime !== 'application/pdf') { window.alert('Elige un archivo PDF.'); return; }
+      box.find('input[type=hidden]').val(a.id).trigger('change');
+      box.find('.mhbaby-pdf-field__name').text(a.filename);
+      box.find('.mhbaby-pdf-field__view').attr('href', a.url);
+      box.find('.mhbaby-pdf-field__current').prop('hidden', false);
+      box.find('.mhbaby-pdf-field__none').prop('hidden', true);
+      box.find('.mhbaby-pdf-field__pick').text('Cambiar PDF');
+    });
+    frame.open();
+  });
+  $(document).on('click', '.mhbaby-pdf-field__remove', function (e) {
+    e.preventDefault();
+    var box = $(this).closest('[data-mhbaby-pdf]');
+    box.find('input[type=hidden]').val('').trigger('change');
+    box.find('.mhbaby-pdf-field__current').prop('hidden', true);
+    box.find('.mhbaby-pdf-field__none').prop('hidden', false);
+    box.find('.mhbaby-pdf-field__pick').text('Elegir PDF');
+  });
+});
+JS
+    );
+});
+
+/** ID de adjunto PDF válido desde el formulario, o 0. */
+function mhbaby_size_guide_pdf_from_post(string $field): int {
+    $id = absint($_POST[$field] ?? 0);
+    return ($id && get_post_mime_type($id) === 'application/pdf') ? $id : 0;
 }
 
 // Producto
 add_action('add_meta_boxes_product', function (): void {
-    add_meta_box('mhbaby_size_guide', 'Guía de tallas', function (\WP_Post $post): void {
+    add_meta_box('mhbaby_size_guide', 'Guía de tallas (PDF)', function (\WP_Post $post): void {
         wp_nonce_field('mhbaby_size_guide_save', 'mhbaby_size_guide_nonce');
-        echo '<p class="description">Solo si este producto necesita una tabla distinta. Vacío = se usa la de su categoría (o la general).</p>';
-        mhbaby_size_guide_editor((string) get_post_meta($post->ID, '_mhbaby_size_guide', true), 'mhbaby_size_guide_product', '_mhbaby_size_guide');
-    }, 'product', 'normal', 'low');
+        echo '<p class="description">Solo si este producto necesita una guía distinta. Sin PDF = se usa la de su categoría (o la general).</p>';
+        mhbaby_size_guide_pdf_field((int) get_post_meta($post->ID, '_mhbaby_size_guide_pdf', true), '_mhbaby_size_guide_pdf');
+    }, 'product', 'side', 'low');
 });
 add_action('save_post_product', function (int $post_id): void {
     if (!isset($_POST['mhbaby_size_guide_nonce']) || !wp_verify_nonce($_POST['mhbaby_size_guide_nonce'], 'mhbaby_size_guide_save')) return;
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
     if (!current_user_can('edit_post', $post_id)) return;
-    update_post_meta($post_id, '_mhbaby_size_guide', wp_kses_post(wp_unslash($_POST['_mhbaby_size_guide'] ?? '')));
+    $id = mhbaby_size_guide_pdf_from_post('_mhbaby_size_guide_pdf');
+    if ($id) update_post_meta($post_id, '_mhbaby_size_guide_pdf', $id);
+    else delete_post_meta($post_id, '_mhbaby_size_guide_pdf');
 });
 
 // Categoría
 add_action('product_cat_edit_form_fields', function (\WP_Term $term): void {
     ?>
     <tr class="form-field">
-        <th scope="row"><label for="mhbaby_size_guide_cat">Guía de tallas</label></th>
+        <th scope="row">Guía de tallas (PDF)</th>
         <td>
-            <?php mhbaby_size_guide_editor((string) get_term_meta($term->term_id, 'mhbaby_size_guide', true), 'mhbaby_size_guide_cat', 'mhbaby_size_guide'); ?>
-            <p class="description">Tabla de tallas para los productos de esta categoría y de sus subcategorías (salvo que tengan la suya propia). Vacío = se usa la de la categoría padre o la general.</p>
+            <?php mhbaby_size_guide_pdf_field((int) get_term_meta($term->term_id, 'mhbaby_size_guide_pdf', true), 'mhbaby_size_guide_pdf'); ?>
+            <p class="description">Guía para los productos de esta categoría y de sus subcategorías (salvo que tengan la suya propia). Sin PDF = se usa la de la categoría padre o la general.</p>
         </td>
     </tr>
     <?php
 }, 20);
 add_action('edited_product_cat', function (int $term_id): void {
-    if (!isset($_POST['mhbaby_size_guide']) || !current_user_can('manage_product_terms')) return;
-    update_term_meta($term_id, 'mhbaby_size_guide', wp_kses_post(wp_unslash($_POST['mhbaby_size_guide'])));
+    if (!isset($_POST['mhbaby_size_guide_pdf']) || !current_user_can('manage_product_terms')) return;
+    $id = mhbaby_size_guide_pdf_from_post('mhbaby_size_guide_pdf');
+    if ($id) update_term_meta($term_id, 'mhbaby_size_guide_pdf', $id);
+    else delete_term_meta($term_id, 'mhbaby_size_guide_pdf');
 });
 
 // General
@@ -1968,19 +2052,19 @@ add_action('admin_menu', function (): void {
     add_submenu_page('mhbaby-contenidos', 'Guía de tallas', 'Guía de tallas', 'manage_options', 'mhbaby-guia-tallas', function (): void {
         $saved = false;
         if (isset($_POST['_mhbaby_sg_nonce']) && check_admin_referer('mhbaby_save_size_guide', '_mhbaby_sg_nonce')) {
-            update_option('mhbaby_size_guide_default', wp_kses_post(wp_unslash($_POST['mhbaby_size_guide_default'] ?? '')), false);
+            update_option('mhbaby_size_guide_pdf_default', mhbaby_size_guide_pdf_from_post('mhbaby_size_guide_pdf_default'), false);
             $saved = true;
         }
         ?>
         <div class="wrap">
             <h1>Guía de tallas general</h1>
-            <p style="color:#666;max-width:760px">Se muestra en la ficha de los productos cuya categoría no tiene guía propia. Para una tabla distinta por tipo de prenda, edítala en <a href="<?= esc_url(admin_url('edit-tags.php?taxonomy=product_cat&post_type=product')); ?>">Productos → Categorías</a>; para un producto concreto, en la caja "Guía de tallas" del propio producto.</p>
+            <p style="color:#666;max-width:760px">PDF que se abre desde "Guía de tallas" en la ficha de los productos cuya categoría no tiene guía propia. Para una guía distinta por tipo de prenda, elígela en <a href="<?= esc_url(admin_url('edit-tags.php?taxonomy=product_cat&post_type=product')); ?>">Productos → Categorías</a>; para un producto concreto, en la caja "Guía de tallas (PDF)" del propio producto.</p>
             <?php if ($saved): ?>
                 <div class="notice notice-success is-dismissible"><p><strong>Guía guardada.</strong></p></div>
             <?php endif; ?>
             <form method="post">
                 <?php wp_nonce_field('mhbaby_save_size_guide', '_mhbaby_sg_nonce'); ?>
-                <?php mhbaby_size_guide_editor((string) get_option('mhbaby_size_guide_default', ''), 'mhbaby_size_guide_default', 'mhbaby_size_guide_default'); ?>
+                <?php mhbaby_size_guide_pdf_field((int) get_option('mhbaby_size_guide_pdf_default', 0), 'mhbaby_size_guide_pdf_default'); ?>
                 <?php submit_button('Guardar guía'); ?>
             </form>
         </div>
@@ -1988,8 +2072,8 @@ add_action('admin_menu', function (): void {
     });
 });
 
-/** Popup de la guía de tallas en la ficha de producto. */
-function mhbaby_render_size_guide_modal(string $html): void {
+/** Popup con el PDF de la guía (en ordenador; en móvil el enlace abre el PDF). */
+function mhbaby_render_size_guide_modal(string $pdf_url): void {
     ?>
     <div id="sizeGuideModal" class="notify-modal size-guide-modal" hidden role="dialog" aria-modal="true" aria-label="Guía de tallas">
         <div class="notify-modal__backdrop" data-size-guide-close></div>
@@ -1998,7 +2082,8 @@ function mhbaby_render_size_guide_modal(string $html): void {
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 4 4 12M4 4l8 8" stroke="#40361F" stroke-width="1.5" stroke-linecap="round"/></svg>
             </button>
             <h3 class="notify-modal__title">Guía de tallas</h3>
-            <div class="size-guide-modal__content"><?= wp_kses_post(wpautop($html)); ?></div>
+            <iframe class="size-guide-modal__pdf" data-src="<?= esc_url($pdf_url); ?>#view=FitH" title="Guía de tallas (PDF)"></iframe>
+            <a class="size-guide-modal__open" href="<?= esc_url($pdf_url); ?>" target="_blank" rel="noopener">Abrir el PDF en una pestaña nueva</a>
         </div>
     </div>
     <?php
