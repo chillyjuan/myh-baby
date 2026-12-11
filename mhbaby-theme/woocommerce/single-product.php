@@ -96,7 +96,7 @@ while (have_posts()):
     // "Te avisamos": activado por defecto, se puede desmarcar por producto desde el admin
     $notify_enabled = get_post_meta($product->get_id(), '_mhbaby_notify_enabled', true) !== 'no';
 
-    // Guía de tallas (producto → categoría → general); vacía = enlace a la URL del pie
+    // Guía de tallas en PDF (producto → categoría → general); vacía = enlace a la URL del pie
     $size_guide = mhbaby_get_size_guide($product);
 
     // Breadcrumb categories
@@ -397,7 +397,7 @@ while (have_posts()):
                         </div>
                     </div>
                     <?php if ($size_guide !== ''): ?>
-                        <button type="button" class="tallas-link size-guide-trigger"><?= esc_html(mhbaby_opt('mhbaby_btn_size_guide', 'GUÍA DE TALLAS')); ?></button>
+                        <a href="<?= esc_url($size_guide); ?>" target="_blank" rel="noopener" class="tallas-link size-guide-trigger"><?= esc_html(mhbaby_opt('mhbaby_btn_size_guide', 'GUÍA DE TALLAS')); ?></a>
                     <?php else: ?>
                         <a href="<?= esc_url(mhbaby_opt('mhbaby_footer_guia_url', '#')); ?>" class="tallas-link"><?= esc_html(mhbaby_opt('mhbaby_btn_size_guide', 'GUÍA DE TALLAS')); ?></a>
                     <?php endif; ?>

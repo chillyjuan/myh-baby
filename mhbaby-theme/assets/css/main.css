@@ -2425,6 +2425,9 @@ a.features-bar__item:hover span { text-decoration:underline; text-underline-offs
 /* ── Guía de tallas (popup en la ficha de producto) ───────────────────────── */
 button.tallas-link { background:none; border:none; padding:0 0 10px; cursor:pointer; font-family:inherit; }
 .size-guide-modal__box { max-width:720px; max-height:calc(100vh - 40px); overflow-y:auto; }
+.size-guide-modal__box:has(.size-guide-modal__pdf) { width:min(960px, calc(100vw - 40px)); max-width:none; height:calc(100vh - 60px); display:flex; flex-direction:column; overflow:hidden; }
+.size-guide-modal__pdf { flex:1; width:100%; min-height:0; border:1px solid var(--color-border2); background:#f6f6f6; }
+.size-guide-modal__open { display:inline-block; margin-top:12px; font-size:13px; color:var(--color-dark); text-decoration:underline; align-self:flex-start; }
 .size-guide-modal__content { font-size:14px; line-height:1.6; color:var(--color-dark); }
 .size-guide-modal__content p { margin-bottom:12px; }
 .size-guide-modal__content img { max-width:100%; height:auto; }
