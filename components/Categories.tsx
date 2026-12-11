@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, useEffect, useCallback } from 'react';
+import AnimateIn from './AnimateIn';
 
 const categories = [
   { label: 'Vestidos', bg: 'linear-gradient(145deg, #b8c8e0 0%, #9fb0cc 100%)' },
@@ -73,11 +74,11 @@ export default function Categories() {
   return (
     <section style={{ padding: '52px 0 40px', backgroundColor: '#FAFAF8' }}>
       {/* Title */}
-      <div style={{ maxWidth: 1900, margin: '0 auto', padding: '0 40px', marginBottom: 28 }}>
+      <AnimateIn type="up" style={{ maxWidth: 1900, margin: '0 auto', padding: '0 40px', marginBottom: 28 }}>
         <h2 style={{ fontFamily: 'var(--font-body)', fontSize: 24, fontWeight: 500, color: '#40361F' }}>
           Categorías principales
         </h2>
-      </div>
+      </AnimateIn>
 
       {/* Full-width scroll container */}
       <div

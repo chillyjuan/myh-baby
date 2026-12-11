@@ -1,4 +1,5 @@
 import RippleButton from './RippleButton';
+import AnimateIn from './AnimateIn';
 
 // eslint-disable-next-line @next/next/no-img-element
 const MailIcon = () => <img src="/images/icon-mail.svg" alt="" width={30} height={24} />;
@@ -21,15 +22,7 @@ export default function InfoBar() {
         }}
       >
         {/* Newsletter */}
-        <div
-          style={{
-            flex: '0 0 auto',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 16,
-            paddingRight: 60,
-          }}
-        >
+        <AnimateIn type="up" delay={0} style={{ flex: '0 0 auto', display: 'flex', alignItems: 'flex-start', gap: 16, paddingRight: 60 }}>
           <span style={{ flexShrink: 0, paddingTop: 4 }}>
             <MailIcon />
           </span>
@@ -72,13 +65,13 @@ export default function InfoBar() {
               Suscribirse
             </RippleButton>
           </div>
-        </div>
+        </AnimateIn>
 
         {/* Divider */}
         <div style={{ width: 1, backgroundColor: '#B9A78D', margin: '0 32px', alignSelf: 'center', height: 70 }} />
 
         {/* Shipping */}
-        <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+        <AnimateIn type="up" delay={120} style={{ flex: 1, display: 'flex', alignItems: 'flex-start', gap: 16 }}>
           <span style={{ flexShrink: 0, paddingTop: 4 }}>
             <TruckIcon />
           </span>
@@ -88,13 +81,13 @@ export default function InfoBar() {
               Consulta las tarifas de envío y los puntos<br />de recogida gratuita.
             </p>
           </div>
-        </div>
+        </AnimateIn>
 
         {/* Divider */}
         <div style={{ width: 1, backgroundColor: '#B9A78D', margin: '0 32px', alignSelf: 'center', height: 70 }} />
 
         {/* Purchase conditions */}
-        <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+        <AnimateIn type="up" delay={240} style={{ flex: 1, display: 'flex', alignItems: 'flex-start', gap: 16 }}>
           <span style={{ flexShrink: 0, paddingTop: 4 }}>
             <BagIcon />
           </span>
@@ -104,7 +97,7 @@ export default function InfoBar() {
               Envíos gratis por compras superiores a 120€<br />(España) 150€ (Europa).
             </p>
           </div>
-        </div>
+        </AnimateIn>
       </div>
     </div>
   );
