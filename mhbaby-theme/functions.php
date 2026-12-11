@@ -181,6 +181,7 @@ require_once __DIR__ . '/inc/product-order.php';
 require_once __DIR__ . '/inc/color-variations.php';
 require_once __DIR__ . '/inc/sections.php';
 require_once __DIR__ . '/inc/stock-panel.php';
+require_once __DIR__ . '/inc/variation-price.php';
 
 // ── 4. Custom product archive query (size + on-sale URL params) ───────────────
 

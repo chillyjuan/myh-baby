@@ -49,3 +49,6 @@ mhbaby-theme/woocommerce.old/
 
 # ajustes locales de Claude Code
 .claude/settings.local.json
+
+# plugin albaranes: librerías de composer (se instalan en el servidor)
+mhbaby-albaranes/vendor/

@@ -1,0 +1,5 @@
+{
+  "name": "chillypills/mhbaby-albaranes",
+  "require": { "dompdf/dompdf": "^3.1", "phpoffice/phpspreadsheet": "^4.0" },
+  "config": { "platform": { "php": "8.2" } }
+}
