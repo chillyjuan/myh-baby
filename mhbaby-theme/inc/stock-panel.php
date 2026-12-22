@@ -321,10 +321,12 @@ function mhbaby_stock_render_page(): void {
                 <span class="mhs-card__num" data-summary="agotado-cells"><?= (int) $summary['agotado']['cells']; ?></span>
                 <span class="mhs-card__txt">tallas agotadas<br><small>en <span data-summary="agotado-products"><?= (int) $summary['agotado']['products']; ?></span> productos</small></span>
             </a>
+            <?php if ($low > 0): // Con umbral 0 (WooCommerce → Ajustes → Productos → Inventario) no hay "stock bajo". ?>
             <a class="mhs-card mhs-card--low<?= $f['estado'] === 'bajo' ? ' is-active' : ''; ?>" href="<?= $url(['estado' => $f['estado'] === 'bajo' ? '' : 'bajo', 'paged' => '']); ?>">
                 <span class="mhs-card__num" data-summary="bajo-cells"><?= (int) $summary['bajo']['cells']; ?></span>
                 <span class="mhs-card__txt">tallas con <?= $low === 1 ? '1 unidad' : 'de 1 a ' . $low . ' unidades'; ?><br><small>en <span data-summary="bajo-products"><?= (int) $summary['bajo']['products']; ?></span> productos</small></span>
             </a>
+            <?php endif; ?>
             <div class="mhs-live" id="mhsLive" aria-live="polite">
                 <span class="mhs-live__dot"></span>
                 <span class="mhs-live__txt">En directo</span>
@@ -350,7 +352,7 @@ function mhbaby_stock_render_page(): void {
             <select name="estado">
                 <option value="">Todo el stock</option>
                 <option value="agotado" <?php selected($f['estado'], 'agotado'); ?>>Con tallas agotadas</option>
-                <option value="bajo" <?php selected($f['estado'], 'bajo'); ?>>Con stock bajo (1–<?= (int) $low; ?>)</option>
+                <?php if ($low > 0): ?><option value="bajo" <?php selected($f['estado'], 'bajo'); ?>>Con stock bajo (1–<?= (int) $low; ?>)</option><?php endif; ?>
                 <option value="sincontrol" <?php selected($f['estado'], 'sincontrol'); ?>>Con tallas sin contar stock</option>
             </select>
             <select name="orden">
@@ -367,7 +369,7 @@ function mhbaby_stock_render_page(): void {
             <?= (int) $q->found_posts; ?> <?= $q->found_posts === 1 ? 'producto' : 'productos'; ?>
             <span class="mhs-legend">
                 <span class="mhs-dot mhs-dot--out"></span> Agotada
-                <span class="mhs-dot mhs-dot--low"></span> Stock bajo
+                <?php if ($low > 0): ?><span class="mhs-dot mhs-dot--low"></span> Stock bajo<?php endif; ?>
                 <span class="mhs-dot mhs-dot--off"></span> Sin contar stock
             </span>
         </p>
