@@ -526,24 +526,28 @@ final class MHBaby_Albaranes {
     }
 
     /**
-     * "En caso de devolución": plazo (punto 5) y pautas (punto 6) de las condiciones de
-     * compra (myhbaby.com/es/paginas/condiciones-de-compra). Sale en todos los
-     * albaranes, también en los de regalo (sirve para cambiar la talla).
+     * "Políticas de devoluciones y cambios": el texto exacto de la página
+     * /devoluciones/ de la web (la misma que usan los emails de confirmación,
+     * ver includes/email-devoluciones.php). Si se edita la página, cambia el
+     * albarán. Sale en todos los albaranes, también en los de regalo (sirve
+     * para cambiar la talla). Si la página no existe, no sale nada.
      * Se puede cambiar con el filtro mhbaby_albaran_returns.
      */
     private static function returns_block(\WC_Order $order): string {
+        $page = class_exists('MHBaby_Email_Devoluciones') ? MHBaby_Email_Devoluciones::page() : null;
+        if (!$page) return (string) apply_filters('mhbaby_albaran_returns', '', $order);
+
+        $html = do_blocks($page->post_content);
+        $html = preg_replace('/<!--.*?-->/s', '', $html);
+        $html = preg_replace('/\s(class|id|style)="[^"]*"/', '', $html);
+        $url  = preg_replace('#^https?://#', '', untrailingslashit(get_permalink($page)));
+
         ob_start();
         ?>
         <div class="returns">
-            <h3>En caso de devolución o cambio</h3>
-            <p>Tienes <strong>30 días naturales desde que recibes el pedido</strong> para devolverlo, conservando el embalaje original. Puedes devolver o cambiar los artículos comprados en la web de dos formas:</p>
-            <ol>
-                <li><strong>En una tienda m&amp;h:</strong> puedes cambiarlos por otro artículo, por un vale sin fecha de caducidad para compras en tienda, o devolverlos y te reembolsamos el importe en la tarjeta (nunca en efectivo).</li>
-                <li><strong>Por envío a nuestras oficinas</strong> (C/ Castelló 104, 28006 Madrid): cuando recibamos los artículos, te devolveremos el importe en la tarjeta con la que se hizo el pedido.</li>
-            </ol>
-            <p>Los gastos de envío de la devolución corren a cargo del cliente.</p>
-            <p><strong>Artículo dañado o error en el envío:</strong> si hay stock, te lo cambiamos; si no, nos hacemos cargo de los gastos de envío y devolución. Incluye en el paquete el justificante de pago del envío, el embalaje original y la etiqueta. Una vez recibido y comprobado, te devolvemos el importe en la misma cuenta con la que se hizo el pedido.</p>
-            <p class="returns-more">Condiciones completas: www.myhbaby.com/es/paginas/condiciones-de-compra</p>
+            <h3><?= esc_html(get_the_title($page)); ?></h3>
+            <?= wp_kses_post(trim($html)); ?>
+            <p class="returns-more">Más información: <?= esc_html($url); ?></p>
         </div>
         <?php
         return (string) apply_filters('mhbaby_albaran_returns', ob_get_clean(), $order);
