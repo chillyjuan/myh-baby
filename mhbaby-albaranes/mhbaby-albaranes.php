@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: M&H Baby – Albaranes y regalos
- * Description: Albarán en PDF por pedido (sin precios si el pedido es para regalo, editable antes de imprimir), descarga de albaranes en lote, columna "Regalo" en el listado de pedidos, informe de clientes en Excel y subcategorías nuevas añadidas solas al menú principal.
- * Version: 1.3.1
+ * Description: Albarán en PDF por pedido (sin precios si el pedido es para regalo, editable antes de imprimir), descarga de albaranes en lote, columna "Regalo" en el listado de pedidos, informe de clientes en Excel subcategorías nuevas añadidas solas al menú principal y política de devoluciones en los emails de confirmación.
+ * Version: 1.4.0
  * Author: Chillypills
  * Requires Plugins: woocommerce
  * Text Domain: mhbaby-albaranes
@@ -592,4 +592,5 @@ add_action('plugins_loaded', function () {
     MHBaby_Albaranes::init();
     require_once __DIR__ . '/includes/informe-clientes.php';
     require_once __DIR__ . '/includes/menu-categorias.php';
+    require_once __DIR__ . '/includes/email-devoluciones.php';
 });
